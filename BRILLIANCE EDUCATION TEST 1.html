@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10th Grade Grammar Quiz – 100 Marks | Brilliance Education</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827ee; /* gray-900 */
+      --muted:#94a3b8; /* slate-400 */
+      --accent:#22d3ee; /* cyan-400 */
+      --good:#22c55e; /* green-500 */
+      --bad:#ef4444;  /* red-500 */
+      --warn:#f59e0b; /* amber-500 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 10% -10%, #0b1229 40%, #060913 100%), var(--bg);
+      color:#e5e7eb;
+    }
+    .container{max-width:1100px; margin:0 auto; padding:24px}
+    .title{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+    .badge{padding:4px 10px; border:1px solid #334155; border-radius:999px; font-size:12px; color:var(--muted)}
+    .brand{background:linear-gradient(135deg,#fde047,#f59e0b); color:#1f1303; border-color:transparent}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border:1px solid #1f2937; border-radius:18px; padding:20px; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .grid{display:grid; gap:16px}
+    @media(min-width:900px){ .grid{ grid-template-columns: 320px 1fr; }}
+
+    .btn{cursor:pointer; padding:12px 16px; border-radius:12px; border:1px solid #334155; color:white; background:#0b1224; transition: transform .06s ease, background .2s ease, border-color .2s ease; font-weight:600}
+    .btn:hover{ transform: translateY(-1px); border-color:#475569 }
+    .btn.primary{ background: linear-gradient(135deg, #0ea5e9, #22d3ee); color:#051524; border-color: transparent }
+    .btn.warn{ background: linear-gradient(135deg, #fb923c, #f59e0b); color:#1f1303; border-color: transparent }
+    .btn.ghost{ background: transparent }
+
+    .panel{ display:flex; flex-direction:column; gap:14px }
+    .row{ display:flex; align-items:center; justify-content:space-between; gap:12px }
+    .pill{ background:#0b1327; border:1px solid #1f2a44; padding:8px 12px; border-radius:999px; color:var(--muted); font-size:12px }
+
+    .topic{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid #1f2937; border-radius:999px; background:#0a1020; font-size:12px; color:#cbd5e1}
+    .topic i{ width:8px; height:8px; border-radius:999px; display:inline-block }
+
+    .q-card{ border:1px solid #1f2937; border-radius:16px; padding:16px; background:#0a0f1f }
+    .q-title{ font-weight:700; margin-bottom:8px }
+    .q-meta{ font-size:12px; color:var(--muted); margin-bottom:10px }
+    .options{ display:grid; gap:10px; margin-top:8px }
+    .opt{ border:1px solid #263248; padding:10px 12px; border-radius:12px; background:#0b1226; cursor:pointer; display:flex; gap:10px; align-items:flex-start }
+    .opt input{ margin-top:3px }
+    .opt.correct{ border-color: #1b6a39; background:linear-gradient(180deg, rgba(34,197,94,.14), rgba(27,106,57,.05)) }
+    .opt.wrong{ border-color: #6a1b1b; background:linear-gradient(180deg, rgba(239,68,68,.14), rgba(106,27,27,.05)) }
+
+    .score{ font-size:42px; font-weight:800; letter-spacing:.5px }
+    .subtext{ color:var(--muted); font-size:13px }
+    .hidden{ display:none }
+
+    .progress{ height:10px; border-radius:999px; background:#0b142a; border:1px solid #1f2937; overflow:hidden }
+    .progress>div{ height:100%; background: linear-gradient(90deg, #0ea5e9, #22d3ee); width:0% }
+
+    .toast{ position:fixed; right:18px; bottom:18px; background:#0b1224; border:1px solid #263248; border-radius:12px; padding:12px 14px; color:#e2e8f0; box-shadow:0 10px 30px rgba(0,0,0,.4); opacity:0; transform:translateY(10px); transition:all .25s ease }
+    .toast.show{ opacity:1; transform:translateY(0) }
+
+    .result-item{ display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border:1px dashed #1f2937; border-radius:12px }
+    .correct-ans{ color:var(--good) }
+    .wrong-ans{ color:var(--bad) }
+    .key{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; color:#a5b4fc }
+
+    footer .cta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">
+      <h1 style="margin:0">10th Grade Grammar Quiz</h1>
+      <span class="badge">100 Marks</span>
+      <span class="badge">10 Topics · 20 MCQs</span>
+      <span class="badge brand">Brilliance Education</span>
+    </div>
+
+    <div class="grid" id="game">
+      <!-- Sidebar / Controls -->
+      <aside class="card panel">
+        <div class="row">
+          <div>
+            <div class="subtext">Progress</div>
+            <div class="progress"><div id="bar"></div></div>
+          </div>
+          <span class="pill" id="counter">0/20</span>
+        </div>
+
+        <div class="row">
+          <button class="btn primary" id="startBtn">Start / Shuffle</button>
+          <button class="btn ghost" id="resetBtn">Reset</button>
+        </div>
+        <div class="row">
+          <button class="btn warn" id="submitBtn">Submit Answers</button>
+        </div>
+
+        <div class="card" style="background:#0b1327;border-color:#1f2a44">
+          <div style="display:flex; align-items:center; gap:10px; justify-content:space-between">
+            <div>
+              <div class="subtext">Your Score</div>
+              <div class="score" id="score">—</div>
+            </div>
+            <div>
+              <div class="subtext">Time (mm:ss)</div>
+              <div class="pill" id="timer">00:00</div>
+            </div>
+          </div>
+          <div class="subtext" id="grade">Start the quiz to begin.</div>
+        </div>
+
+        <div>
+          <div class="subtext" style="margin-bottom:6px">Topics Covered</div>
+          <div id="topicsWrap" style="display:flex; flex-wrap:wrap; gap:8px"></div>
+        </div>
+
+        <div>
+          <div class="subtext" style="margin-bottom:6px">Export</div>
+          <button class="btn" id="printBtn">Print Result</button>
+          <button class="btn" id="saveBtn">Save Progress</button>
+          <button class="btn" id="loadBtn">Load Progress</button>
+        </div>
+
+        <div class="card" style="background:#0b1327;border-color:#1f2a44">
+          <div class="subtext" style="margin-bottom:8px">Powered by</div>
+          <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
+            <div style="font-weight:800;letter-spacing:.4px">Brilliance Education</div>
+            <a class="btn primary" href="#" id="visitBtn">Visit Site</a>
+          </div>
+          <div class="subtext" style="margin-top:8px">Unlock more quizzes, study plans, and doubt-clearing live sessions.</div>
+        </div>
+      </aside>
+
+      <!-- Questions -->
+      <main class="card">
+        <div id="questionList" class="panel"></div>
+        <div id="result" class="panel hidden"></div>
+      </main>
+    </div>
+  </div>
+
+  <footer style="max-width:1100px;margin:24px auto 40px;opacity:.95" aria-label="Brilliance Education footer">
+    <div class="card" style="text-align:center">
+      <p><strong>Promoting Brilliance Education</strong> — Excellence in learning through practice.</p>
+      <div class="cta">
+        <a class="btn primary" href="#" id="shareBtn">Share Quiz</a>
+        <a class="btn" href="#" id="learnMoreBtn">Learn with Brilliance</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    // 10th grade grammar topics × 2 MCQs each = 20 MCQs
+    const topics = [
+      { key: 'POS', name: 'Parts of Speech', color: '#60a5fa' },
+      { key: 'TENSE', name: 'Tenses', color: '#34d399' },
+      { key: 'SVA', name: 'Subj.-Verb Agreement', color: '#f472b6' },
+      { key: 'VOICE', name: 'Active/Passive', color: '#f59e0b' },
+      { key: 'DISCOURSE', name: 'Direct/Indirect Speech', color: '#a78bfa' },
+      { key: 'ART', name: 'Articles & Determiners', color: '#fb7185' },
+      { key: 'PREP', name: 'Prepositions', color: '#22d3ee' },
+      { key: 'MODAL', name: 'Modals', color: '#f97316' },
+      { key: 'PUNC', name: 'Punctuation', color: '#10b981' },
+      { key: 'CLAUSE', name: 'Clauses', color: '#eab308' },
+    ];
+
+    // Each question is 5 marks -> 20 × 5 = 100 marks
+    const QUESTIONS = [
+      // Parts of Speech
+      { id: 1, topic: 'POS', q: 'Choose the correct part of speech: "swiftly" in "The athlete ran swiftly."', options: ['Noun', 'Adverb', 'Adjective', 'Verb'], answer: 1 },
+      { id: 2, topic: 'POS', q: 'Identify the underlined word: "They enjoyed a **leisurely** walk."', options: ['Adverb', 'Adjective', 'Pronoun', 'Preposition'], answer: 1 },
+
+      // Tenses
+      { id: 3, topic: 'TENSE', q: 'Choose the correct tense: "By next July, she ____ her exams."', options: ['will finish', 'will have finished', 'has finished', 'had finished'], answer: 1 },
+      { id: 4, topic: 'TENSE', q: 'Fill the blank: "I ____ (live) here since 2015."', options: ['am living', 'lived', 'have lived', 'had lived'], answer: 2 },
+
+      // Subject-Verb Agreement
+      { id: 5, topic: 'SVA', q: 'Choose the correct verb: "Neither the teacher nor the students ____ ready."', options: ['is', 'are', 'was', 'has been'], answer: 1 },
+      { id: 6, topic: 'SVA', q: 'Choose the correct form: "A bouquet of roses ____ on the table."', options: ['were', 'are', 'is', 'have been'], answer: 2 },
+
+      // Voice
+      { id: 7, topic: 'VOICE', q: 'Change the voice: "They will announce the results tomorrow." (Passive)', options: ['The results will be announced tomorrow.', 'The results are announced tomorrow.', 'The results have been announced tomorrow.', 'The results were announced tomorrow.'], answer: 0 },
+      { id: 8, topic: 'VOICE', q: 'Choose the passive: "Someone has stolen my wallet."', options: ['My wallet is stolen by someone.', 'My wallet has been stolen.', 'My wallet was stolen by someone.', 'My wallet had been stolen.'], answer: 1 },
+
+      // Direct/Indirect Speech
+      { id: 9, topic: 'DISCOURSE', q: 'Change into indirect speech: He said, "I am tired."', options: ['He said that he is tired.', 'He says that he was tired.', 'He said that he was tired.', 'He said he had been tired.'], answer: 2 },
+      { id: 10, topic: 'DISCOURSE', q: 'Choose indirect speech: She said to me, "Do you like tea?"', options: ['She asked me if I liked tea.', 'She told me that I like tea.', 'She asked me that I like tea.', 'She said if I like tea.'], answer: 0 },
+
+      // Articles & Determiners
+      { id: 11, topic: 'ART', q: 'Choose the correct article: "He is ____ honest man."', options: ['a', 'an', 'the', 'no article'], answer: 1 },
+      { id: 12, topic: 'ART', q: 'Choose the determiner: "____ of the students were present."', options: ['Much', 'Many', 'A little', 'Fewest'], answer: 1 },
+
+      // Prepositions
+      { id: 13, topic: 'PREP', q: 'Fill the correct preposition: "She is good ____ mathematics."', options: ['at', 'in', 'on', 'for'], answer: 0 },
+      { id: 14, topic: 'PREP', q: 'Choose the correct option: "We have been waiting ____ two hours."', options: ['since', 'for', 'from', 'till'], answer: 1 },
+
+      // Modals
+      { id: 15, topic: 'MODAL', q: 'Choose the modal: "You ____ wear a helmet while riding." (rule)', options: ['may', 'must', 'could', 'might'], answer: 1 },
+      { id: 16, topic: 'MODAL', q: 'Best advice modal: "You ____ see a doctor."', options: ['should', 'must', 'might', 'can'], answer: 0 },
+
+      // Punctuation
+      { id: 17, topic: 'PUNC', q: 'Choose the correctly punctuated sentence.', options: ['Its raining; take an umbrella.', "It’s raining: take an umbrella.", 'Its raining, take an umbrella.', 'It’s raining; take an umbrella.'], answer: 3 },
+      { id: 18, topic: 'PUNC', q: 'Where should the comma go? "After eating the children played."', options: ['After, eating the children played.', 'After eating, the children played.', 'After eating the children, played.', 'No comma needed.'], answer: 1 },
+
+      // Clauses
+      { id: 19, topic: 'CLAUSE', q: 'Identify the clause type: "Because it was raining, we stayed in."', options: ['Noun clause', 'Adjective clause', 'Adverb clause of reason', 'Adverb clause of time'], answer: 2 },
+      { id: 20, topic: 'CLAUSE', q: 'Choose the correct connector: "He worked hard ____ he could pass."', options: ['so that', 'because', 'unless', 'although'], answer: 0 },
+    ];
+
+    // State
+    let order = [];
+    let selections = {}; // id -> index
+    let startedAt = null; let timerInt = null;
+
+    // DOM refs
+    const qList = document.getElementById('questionList');
+    const resultBox = document.getElementById('result');
+    const bar = document.getElementById('bar');
+    const counter = document.getElementById('counter');
+    const scoreEl = document.getElementById('score');
+    const gradeEl = document.getElementById('grade');
+    const timerEl = document.getElementById('timer');
+    const toast = document.getElementById('toast');
+
+    // Buttons
+    document.getElementById('startBtn').addEventListener('click', start);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('submitBtn').addEventListener('click', gradeNow);
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+    document.getElementById('saveBtn').addEventListener('click', saveProgress);
+    document.getElementById('loadBtn').addEventListener('click', loadProgress);
+    document.getElementById('visitBtn').addEventListener('click', (e)=>{ e.preventDefault(); showToast('Opening Brilliance Education…'); });
+    document.getElementById('shareBtn').addEventListener('click', (e)=>{ e.preventDefault(); shareQuiz(); });
+    document.getElementById('learnMoreBtn').addEventListener('click', (e)=>{ e.preventDefault(); showToast('Learn with Brilliance Education'); });
+
+    // Render topics badges
+    const topicsWrap = document.getElementById('topicsWrap');
+    topics.forEach(t=>{
+      const span = document.createElement('span');
+      span.className='topic';
+      span.innerHTML = `<i style="background:${t.color}"></i>${t.name}`;
+      topicsWrap.appendChild(span);
+    });
+
+    function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+    function start(){
+      order = shuffle(QUESTIONS);
+      selections = {};
+      qList.innerHTML='';
+      resultBox.classList.add('hidden');
+      scoreEl.textContent='—';
+      gradeEl.textContent='Answer all questions and press Submit.';
+      updateProgress();
+      // Timer
+      startedAt = Date.now();
+      clearInterval(timerInt);
+      timerInt = setInterval(()=>{
+        const diff = Math.floor((Date.now()-startedAt)/1000);
+        const mm = String(Math.floor(diff/60)).padStart(2,'0');
+        const ss = String(diff%60).padStart(2,'0');
+        timerEl.textContent = `${mm}:${ss}`;
+      }, 1000);
+
+      // Render questions
+      order.forEach((q, idx)=>{
+        const card = document.createElement('div');
+        card.className='q-card';
+        card.dataset.qid = q.id;
+        card.innerHTML = `
+          <div class="q-title">Q${idx+1}. ${q.q}</div>
+          <div class="q-meta"><span class="pill">Topic: ${topicName(q.topic)}</span> <span class="pill">Marks: 5</span></div>
+          <div class="options">
+            ${q.options.map((opt,i)=>{
+              const id = `q${q.id}_o${i}`;
+              return `<label class="opt"><input type="radio" name="q${q.id}" id="${id}" value="${i}" /> <span>${opt}</span></label>`;
+            }).join('')}
+          </div>
+        `;
+        qList.appendChild(card);
+
+        card.querySelectorAll('input[type=radio]').forEach(inp=>{
+          inp.addEventListener('change', (e)=>{
+            selections[q.id] = Number(e.target.value);
+            updateProgress();
+          });
+        });
+      });
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function topicName(key){ const t = topics.find(t=>t.key===key); return t? t.name : key; }
+
+    function updateProgress(){
+      const done = Object.keys(selections).length;
+      const pct = Math.round(done / QUESTIONS.length * 100);
+      counter.textContent = `${done}/${QUESTIONS.length}`;
+      bar.style.width = pct + '%';
+    }
+
+    function gradeNow(){
+      clearInterval(timerInt);
+      let score = 0; const details = [];
+      order.forEach(q=>{
+        const chosen = selections[q.id];
+        const correct = q.answer;
+        const isCorrect = chosen === correct;
+        if(isCorrect) score += 5;
+        details.push({ q, chosen, correct, isCorrect });
+      });
+
+      scoreEl.textContent = score;
+      let remark = '';
+      if(score === 100) remark = 'Outstanding!';
+      else if(score >= 80) remark = 'Excellent';
+      else if(score >= 60) remark = 'Good job';
+      else if(score >= 40) remark = 'Keep practicing';
+      else remark = 'Needs improvement';
+      gradeEl.textContent = `${remark} – You scored ${score} / 100.`;
+
+      // Mark options
+      document.querySelectorAll('.q-card').forEach(card=>{
+        const qid = Number(card.dataset.qid);
+        const q = order.find(x=>x.id===qid);
+        card.querySelectorAll('.opt').forEach((lbl, idx)=>{
+          lbl.classList.remove('correct','wrong');
+          const chosen = selections[qid];
+          if(chosen!==undefined){
+            if(idx===q.answer) lbl.classList.add('correct');
+            if(idx===chosen && chosen!==q.answer) lbl.classList.add('wrong');
+          }
+        });
+      });
+
+      // Build result breakdown
+      const correctCount = details.filter(d=>d.isCorrect).length;
+      const incorrect = details.length - correctCount;
+      const result = document.getElementById('result');
+      result.innerHTML = `
+        <h2 style="margin:0">Answer Key</h2>
+        <div class="subtext">Correct: ${correctCount} · Incorrect: ${incorrect}</div>
+        <div class="panel">
+          ${details.map((d,i)=>{
+            const chosenText = d.chosen!==undefined ? d.q.options[d.chosen] : '<i>Not answered</i>';
+            const correctText = d.q.options[d.correct];
+            const state = d.isCorrect ? 'correct-ans' : 'wrong-ans';
+            return `
+              <div class="result-item">
+                <div>
+                  <div class="key">Q${i+1}</div>
+                  <div>${d.q.q}</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="${state}">Your: ${chosenText}</div>
+                  <div class="correct-ans">Correct: ${correctText}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      result.classList.remove('hidden');
+      showToast(`Score: ${score}/100 — Brilliance Education`);
+    }
+
+    function saveProgress(){
+      const payload = { selections, startedAt, orderIds: order.map(q=>q.id), t: Date.now() };
+      localStorage.setItem('be_grammar_quiz_v1', JSON.stringify(payload));
+      showToast('Progress saved locally.');
+    }
+
+    function loadProgress(){
+      const raw = localStorage.getItem('be_grammar_quiz_v1');
+      if(!raw){ showToast('No saved progress.'); return; }
+      const data = JSON.parse(raw);
+      // Rebuild order
+      order = data.orderIds.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);
+      if(order.length===0){ order=[...QUESTIONS]; }
+      // Render
+      qList.innerHTML='';
+      order.forEach((q, idx)=>{
+        const card = document.createElement('div');
+        card.className='q-card';
+        card.dataset.qid = q.id;
+        card.innerHTML = `
+          <div class="q-title">Q${idx+1}. ${q.q}</div>
+          <div class="q-meta"><span class="pill">Topic: ${topicName(q.topic)}</span> <span class="pill">Marks: 5</span></div>
+          <div class="options">
+            ${q.options.map((opt,i)=>{
+              const id = `q${q.id}_o${i}`;
+              const checked = (data.selections && Number(data.selections[q.id])===i) ? 'checked' : '';
+              return `<label class="opt"><input type="radio" name="q${q.id}" id="${id}" value="${i}" ${checked}/> <span>${opt}</span></label>`;
+            }).join('')}
+          </div>
+        `;
+        qList.appendChild(card);
+        // Wire
+        card.querySelectorAll('input[type=radio]').forEach(inp=>{
+          inp.addEventListener('change', (e)=>{
+            selections[q.id] = Number(e.target.value);
+            updateProgress();
+          });
+        });
+      });
+      // Restore selections
+      selections = data.selections || {};
+      startedAt = data.startedAt || Date.now();
+      // Timer
+      clearInterval(timerInt);
+      timerInt = setInterval(()=>{
+        const diff = Math.floor((Date.now()-startedAt)/1000);
+        const mm = String(Math.floor(diff/60)).padStart(2,'0');
+        const ss = String(diff%60).padStart(2,'0');
+        timerEl.textContent = `${mm}:${ss}`;
+      }, 1000);
+      updateProgress();
+      showToast('Progress loaded.');
+    }
+
+    function resetAll(){
+      clearInterval(timerInt);
+      selections = {}; order = [];
+      qList.innerHTML=''; resultBox.innerHTML='';
+      scoreEl.textContent='—'; gradeEl.textContent='Start the quiz to begin.';
+      timerEl.textContent='00:00'; resultBox.classList.add('hidden');
+      bar.style.width='0%'; counter.textContent='0/20';
+      showToast('Reset complete.');
+    }
+
+    function showToast(text){
+      toast.textContent = text; toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 1800);
+    }
+
+    function shareQuiz(){
+      const msg = `Try this 10th Grade Grammar Quiz (100 marks) by Brilliance Education!`;
+      if(navigator.share){ navigator.share({ title: document.title, text: msg, url: location.href }).catch(()=>{}); }
+      else{ navigator.clipboard && navigator.clipboard.writeText(location.href); showToast('Link copied!'); }
+    }
+
+    // Auto-start for quick demo
+    start();
+  </script>
+</body>
+</html>
